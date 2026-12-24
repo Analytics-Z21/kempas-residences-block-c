@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script>document.documentElement.className+=' js';</script>
-<script>(function(d){ if(location.hash||document.hidden||!window.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches) return; d.className+=' k-intro'; setTimeout(function(){ d.classList.remove('k-intro','k-go'); },6000); })(document.documentElement);</script>
+<script>(function(d){ if(location.hash||!window.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches) return; d.className+=' k-intro'; function f(){ if(document.hidden) return; document.removeEventListener('visibilitychange',f); setTimeout(function(){ d.classList.remove('k-intro','k-go'); },6000); } document.addEventListener('visibilitychange',f); f(); })(document.documentElement);</script>
 <script>
 window.KEMPAS_GA4_ID='G-G06D9HQPRE';   // GA4 stream "Kempas C" (15800603679); the ID is configured inside GTM, kept here for ga-disable and reference
 window.KEMPAS_GTM_ID='GTM-5K4H5GRL';   // Tag Manager container "Kempas C"
@@ -1331,9 +1331,10 @@ section[id],footer[id]{scroll-margin-top:var(--nav-h)}
         Array.from(w).forEach(function(c){ var l=document.createElement('span'); l.className='kl'; l.style.setProperty('--i',i++); l.textContent=c; o.appendChild(l); }); t.appendChild(o); });
     }
     function end(){ d.classList.remove('k-intro','k-go'); if(t.querySelector('.kw')) t.innerHTML=plain; t.removeAttribute('aria-label'); t.style.removeProperty('--el'); }
-    function go(){ if(at) return; at=performance.now(); d.classList.add('k-go'); setTimeout(end,3700); }
+    function go(){ if(at||document.hidden) return; at=performance.now(); d.classList.add('k-go'); setTimeout(end,3700); }
     var wide=matchMedia('(min-width:768px)').matches; h.style.setProperty('--z',(wide?h.offsetWidth/p.offsetWidth:h.offsetHeight/p.offsetHeight).toFixed(3));
     split(); window.kSplit=split;
+    document.addEventListener('visibilitychange',go);
     if(im.complete) go(); else { im.addEventListener('load',go); setTimeout(go,700); }
   })();</script>
 
