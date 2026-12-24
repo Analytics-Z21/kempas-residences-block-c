@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script>document.documentElement.className+=' js';</script>
+<script>(function(d){ if(location.hash||document.hidden||!window.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches) return; d.className+=' k-intro'; setTimeout(function(){ d.classList.remove('k-intro','k-go'); },6000); })(document.documentElement);</script>
 <script>
 window.KEMPAS_GA4_ID='G-G06D9HQPRE';   // GA4 stream "Kempas C" (15800603679); the ID is configured inside GTM, kept here for ga-disable and reference
 window.KEMPAS_GTM_ID='GTM-5K4H5GRL';   // Tag Manager container "Kempas C"
@@ -1257,6 +1258,31 @@ section[id],footer[id]{scroll-margin-top:var(--nav-h)}
   .lp-cap{flex:1 1 20em}
 }
 @media (prefers-reduced-motion:reduce){.lp-tab,.lp-tab b{transition:none}}
+
+/* ==== 2026-12-24 hero opening (kempas_motion.py). Runs only while <html> has k-intro; removed when it ends. ==== */
+@media screen and (prefers-reduced-motion:no-preference){
+  .k-intro .k-hero{overflow:hidden}
+  .k-intro .k-hero picture{overflow:hidden;transform-origin:50% 0;will-change:transform;animation:kZoom 1.5s cubic-bezier(.7,0,.15,1) .25s both}
+  .k-intro .k-hero .k-ph{will-change:transform;animation:kSettle 3.4s cubic-bezier(.16,1,.3,1) both}
+  .k-intro .k-hero-t{position:relative;z-index:1;will-change:transform;animation:kPanelUp 1.2s cubic-bezier(.7,0,.15,1) .4s both}
+  .k-intro .kw{display:inline-block;clip-path:inset(-.12em -.3em -.26em)}
+  .k-intro .kl{display:inline-block;transform-origin:0 100%;animation:kLetter .9s cubic-bezier(.16,1,.3,1) calc(.85s + var(--i) * 24ms - var(--el,0ms)) both}
+  .k-intro .k-hero .k-sub,.k-intro .hero-cta>*,.k-intro .k-hero .k-edge{animation:kRise .7s cubic-bezier(.16,1,.3,1) 1.35s both}
+  .k-intro .hero-cta>*{animation-delay:1.45s}
+  .k-intro .hero-cta>*+*{animation-delay:1.55s}
+  .k-intro .bbar{transform:translateY(100%);visibility:hidden}
+  .k-intro:not(.k-go) .k-hero *{animation-play-state:paused}
+}
+@media screen and (min-width:768px) and (prefers-reduced-motion:no-preference){
+  .k-intro .k-hero picture{transform-origin:100% 50%}
+  .k-intro .k-hero-t{animation-name:kPanelIn}
+}
+@keyframes kZoom{from{transform:scale(var(--z,2.1))}}
+@keyframes kSettle{from{transform:scale(1.16)}}
+@keyframes kPanelUp{from{transform:translateY(101%)}}
+@keyframes kPanelIn{from{transform:translateX(-101%)}}
+@keyframes kLetter{from{transform:translateY(125%) rotate(10deg)}}
+@keyframes kRise{from{opacity:0;transform:translateY(20px)}}
 </style>
 </head>
 <body>
@@ -1293,6 +1319,23 @@ section[id],footer[id]{scroll-margin-top:var(--nav-h)}
     </div>
     <picture><source media="(max-width:767px)" srcset="assets/img/hero-aerial-m.webp"><img class="k-ph" src="assets/img/hero-aerial.webp" alt="Kempas Residences Block C seen from the air, set into the Genting Highlands hillside" width="1800" height="1012" fetchpriority="high" data-i18n-attr="alt:s223"></picture>
   </section>
+  <script>(function(){
+    var d=document.documentElement, h=document.querySelector('.k-hero'), t=h.querySelector('h1'), p=h.querySelector('picture'), im=p.querySelector('img'), at=0, plain='';
+    if(!d.classList.contains('k-intro')) return;
+    if(window.scrollY>0){ d.classList.remove('k-intro'); return; }
+    if(!t.hasAttribute('data-i18n-en')) t.setAttribute('data-i18n-en',t.innerHTML);
+    function split(){ // also called when a saved language replaces the name mid-way
+      if(!d.classList.contains('k-intro')||t.querySelector('.kw')) return;
+      plain=t.innerHTML; var s=t.textContent.trim(), i=0; t.textContent=''; t.setAttribute('aria-label',s); t.style.setProperty('--el',(at?Math.round(performance.now()-at):0)+'ms');
+      s.split(' ').forEach(function(w,n){ if(n) t.appendChild(document.createTextNode(' ')); var o=document.createElement('span'); o.className='kw'; o.setAttribute('aria-hidden','true');
+        Array.from(w).forEach(function(c){ var l=document.createElement('span'); l.className='kl'; l.style.setProperty('--i',i++); l.textContent=c; o.appendChild(l); }); t.appendChild(o); });
+    }
+    function end(){ d.classList.remove('k-intro','k-go'); if(t.querySelector('.kw')) t.innerHTML=plain; t.removeAttribute('aria-label'); t.style.removeProperty('--el'); }
+    function go(){ if(at) return; at=performance.now(); d.classList.add('k-go'); setTimeout(end,3700); }
+    var wide=matchMedia('(min-width:768px)').matches; h.style.setProperty('--z',(wide?h.offsetWidth/p.offsetWidth:h.offsetHeight/p.offsetHeight).toFixed(3));
+    split(); window.kSplit=split;
+    if(im.complete) go(); else { im.addEventListener('load',go); setTimeout(go,700); }
+  })();</script>
 
   <div class="k-state"><div class="wrap">
     <p data-i18n="k_state">Sixty-four freehold homes, completed in Q4&nbsp;2025 and fully furnished, in the cool air of Genting Highlands.</p>
@@ -2008,6 +2051,7 @@ section[id],footer[id]{scroll-margin-top:var(--nav-h)}
   function T(str){ var d=I18N[curLang]; return (d&&d.rt&&d.rt[str])||str; }
   function TF(str,vars){ return T(str).replace(/\{(\w+)\}/g,function(_,k){ return vars[k]; }); }
   function onLang(fn){ I18N_HOOKS.push(fn); if(curLang!=='en') fn(); }
+  onLang(function(){ if(window.kSplit) window.kSplit(); });
   function applyLang(v){
     curLang=v; var d=I18N[v]||{}, seg=d.seg||{}, en=v==='en';
     document.querySelectorAll('[data-i18n]').forEach(function(el){ var k=el.getAttribute('data-i18n'); if(!el.hasAttribute('data-i18n-en')) el.setAttribute('data-i18n-en',el.innerHTML); var src=el.getAttribute('data-i18n-en'); el.innerHTML= en ? src : (seg[k]||src); });
